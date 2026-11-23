@@ -6,7 +6,7 @@
 @media(min-width:1280px){.ib .lb{flex-basis:52%}}
 .p1g{display:grid;grid-template-columns:minmax(0,1fr);gap:16px}.p1g .card{margin:0;min-width:0}
 @media(min-width:1180px){.p1g{grid-template-columns:repeat(12,minmax(0,1fr))}.p1g>:nth-child(odd){grid-column:span 8}.p1g>:nth-child(even){grid-column:span 4}}
-#tb2 th,#tb2 td{white-space:nowrap}#tb2 th.l,#tb2 td.l{width:100%;max-width:0;overflow:hidden;text-overflow:ellipsis}
+#tb2 th,#tb2 td,#tb3 th,#tb3 td{white-space:nowrap}.po{display:none}@media print{.po{display:block}}#nl{max-height:380px;overflow-y:auto}#tb2 th.l,#tb2 td.l{width:100%;max-width:0;overflow:hidden;text-overflow:ellipsis}
 #sc{max-height:380px;overflow-y:auto;padding-right:4px}.sc{padding:12px 0;border-top:1px solid var(--bd)}.sc:first-child{border-top:0;padding-top:0}
 .sct{display:flex;flex-direction:column;margin-bottom:6px}.scn{font-weight:700;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.sct .mut{font-size:12.5px}#app{display:flex;gap:20px;align-items:flex-start}#app>div:not(.side){flex:1;min-width:0}
 .side{flex:0 0 224px;width:224px;position:sticky;top:16px}.tabs{flex-direction:column;margin:0 0 12px;background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:10px;gap:4px}
@@ -32,6 +32,8 @@
 <div class="card"><h2>과정별 만족도 점수</h2><div id="sc"></div><p class="mut" style="margin:12px 0 0;word-break:keep-all"><span style="color:#1b8a5a">■</span> 4.5 이상 우수 · <span style="color:#e3c24a">■</span> 4.0~4.49 양호 · <span style="color:#d34a4a">■</span> 4.0 미만 개선 필요</p></div>
 <div class="card"><h2>과정별 비교</h2><div class="scroll"><table id="tb2"></table></div></div>
 <div class="card"><h2>최근 건의 사항</h2><div id="sg"></div></div>
+<div class="card"><h2>필수·선택 과정 비교</h2><div class="scroll"><table id="tb3"></table></div><p class="mut" style="margin:12px 0 0">과정명 앞의 [필수]/[선택] 표기를 기준으로 집계합니다.</p></div>
+<div class="card"><h2>환류(개선·조치) 현황</h2><div id="nl"></div></div>
 </div>
 <div id="p1x" class="hide"><div class="stats" id="kp"></div>
 <div class="card"><h2>핵심 요약</h2><ul class="ins" id="ins" style="margin:0;padding-left:20px"></ul></div>
@@ -47,6 +49,7 @@
 <p class="mut">분포: <span style="color:#1b8a5a">■</span>매우만족 <span style="color:#6cc49a">■</span>만족 <span style="color:#e3c24a">■</span>보통 <span style="color:#e8914a">■</span>불만 <span style="color:#d34a4a">■</span>매우불만</p></div>
 <div class="card"><h2>건의 사항 <span class="cnt" id="n1"></span></h2><div id="cm1"></div></div>
 <div class="card"><h2>희망 과정 <span class="cnt" id="n2"></span></h2><div id="cm2"></div></div>
+<div class="card" id="ncard"><h2>개선점 및 조치사항 (환류)</h2><textarea id="nt" class="noprint" maxlength="3000" placeholder="예: 3-1 일정 배분 점수가 낮음 → 다음 과정 시간 조정 / 건의사항 반영 내용"></textarea><div id="ntp" class="cm po"></div><p class="noprint" style="margin-bottom:0"><button class="btn sec" id="nsv" type="button">저장</button> <span id="nm" class="mut"></span></p></div>
 </div>
 <div id="p3" class="hide"><div class="p3g"><div class="card noprint"><h2>과정 정보 설정</h2>
 <label class="f" for="iSel">과정명</label><select id="iSel" style="width:100%;font:inherit;padding:10px;border:1.5px solid var(--bd);border-radius:10px;background:var(--bg);color:var(--tx)"></select><input type="text" id="iT" class="hide" style="margin-top:8px" placeholder="새 과정명을 입력하세요" aria-label="새 과정명"><div class="row"><div style="flex:1;min-width:150px"><label class="f" for="iD">연수일자 <span class="mut">(직접 입력하거나 달력에서 선택)</span></label><div class="row" style="flex-wrap:nowrap"><input type="text" id="iD" placeholder="예: 2026.11.20.(금)"><input type="date" id="iDp" aria-label="달력에서 날짜 선택" style="width:auto;flex:0 0 auto;font:inherit;padding:9px;border:1.5px solid var(--bd);border-radius:10px;background:var(--bg);color:var(--tx)"></div></div>
@@ -59,9 +62,9 @@
 <script src="config.js"></script>
 <script>(function(){
 const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-const COL=["#1b8a5a","#6cc49a","#e3c24a","#e8914a","#d34a4a"];let KEY="",course={},resp=[],allResp=[],CAT=[];const rk=r=>(r.course||"(과정 미지정)")+"|"+(r.date||"");
+const COL=["#1b8a5a","#6cc49a","#e3c24a","#e8914a","#d34a4a"];let KEY="",course={},resp=[],allResp=[],CAT=[],NOTES=[],NK="";const nk=(c,d)=>(c||"(과정 미지정)")+"|"+(d||"");const rk=r=>(r.course||"(과정 미지정)")+"|"+(r.date||"");
 const avg=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:0,fmt=x=>resp.length?x.toFixed(2):"-";
-async function load(){const r=await fetch(SURVEY_API+"?action=results&key="+encodeURIComponent(KEY));const j=await r.json();if(!j.ok)throw 0;course=j.course;allResp=j.responses;CAT=j.catalog||[];buildSel();buildCourseSel();return j}
+async function load(){const r=await fetch(SURVEY_API+"?action=results&key="+encodeURIComponent(KEY));const j=await r.json();if(!j.ok)throw 0;course=j.course;allResp=j.responses;CAT=j.catalog||[];NOTES=j.notes||[];NK="";buildSel();buildCourseSel();return j}
 function buildSel(){const sel=$("sel"),cur=sel.value||"*",m=new Map();allResp.forEach(r=>{const k=rk(r);if(!m.has(k))m.set(k,{n:0,r})  ;m.get(k).n++});
  const dk=r=>{const x=(r.date||"").match(/(\d{4})\.(\d{1,2})\.(\d{1,2})/);return x?x[1]+x[2].padStart(2,"0")+x[3].padStart(2,"0"):(r.at||"").slice(0,10).replace(/-/g,"")};
  const ms=[...m].sort((a,b)=>{const x=dk(a[1].r),y=dk(b[1].r);return x<y?1:x>y?-1:0});
@@ -87,8 +90,8 @@ function instH(v){const L=String(v||"").split(/\n/).map(x=>x.trim().replace(/^([
 function render(){const n=resp.length,rate=course.n>0?Math.round(n/course.n*100)+"%":"-";
  const all0=$("sel").value==="*",cur=$("sel").value===(course.title+"|"+course.date),f=resp[0]||{};
  const nm=all0?"전체 누적":(f.course||"(과정 미지정)"),dt=all0?[...new Set(allResp.map(r=>r.date).filter(Boolean))].join(", "):(f.date||"");
- const rate2=cur&&course.n>0?Math.round(n/course.n*100)+"%":"-";
- $("meta").innerHTML=`과정명: ${esc(nm)}<br>연수일자: ${esc(dt)}`+(cur?`<br>${instH(course.instr)}수강 / 응답인원: ${course.n||0}명 / ${n}명 (응답률 ${rate2})`:`<br>응답인원: ${n}명`);
+ const capOf=all0?0:((cur&&course.n>0)?course.n:Math.max(0,...resp.map(r=>r.n||0))),rate2=capOf>0?Math.round(n/capOf*100)+"%":"-";
+ $("meta").innerHTML=`과정명: ${esc(nm)}<br>연수일자: ${esc(dt)}<br>`+(cur?instH(course.instr):"")+(capOf>0?`수강 / 응답인원: ${capOf}명 / ${n}명 (응답률 ${rate2})`:`응답인원: ${n}명`);
  const all=[],catAv=[];let rows=`<tr><th class="l">문항</th><th>평균</th><th>분포</th><th>응답</th></tr>`;
  for(const[c,qs]of CATS){const ca=[];rows+=`<tr class="cat"><td class="l" colspan="4">${c}</td></tr>`;
   for(const[id,t]of qs){const v=resp.map(r=>r.sc[id]).filter(Boolean);ca.push(...v);all.push(...v);const d=[5,4,3,2,1].map(k=>v.filter(x=>x===k).length);
@@ -97,7 +100,14 @@ function render(){const n=resp.length,rate=course.n>0?Math.round(n/course.n*100)
  $("tb").innerHTML=rows;
  $("st").innerHTML=`<div class="stat"><div>${n}</div><span>응답 인원</span></div><div class="stat"><div>${fmt(avg(all))}</div><span>전체 평균 (5점)</span></div>`+catAv.map(([c,a])=>`<div class="stat"><div>${fmt(a)}</div><span>${c}</span></div>`).join("");
  const c1=resp.map(r=>r.c1).filter(Boolean),c2=resp.map(r=>r.c2).filter(Boolean),box=a=>a.length?a.map(t=>`<div class="cm">${esc(t)}</div>`).join(""):'<span class="mut">등록된 의견이 없습니다.</span>';
- $("cm1").innerHTML=box(c1);$("cm2").innerHTML=box(c2);$("n1").textContent=`(${c1.length}건)`;$("n2").textContent=`(${c2.length}건)`;}
+ $("cm1").innerHTML=box(c1);$("cm2").innerHTML=box(c2);$("n1").textContent=`(${c1.length}건)`;$("n2").textContent=`(${c2.length}건)`;renderNote()}
+function renderNote(){const c=$("ncard");if($("sel").value==="*"||!resp.length){c.classList.add("hide");return}
+ c.classList.remove("hide");const f=resp[0],k=nk(f.course,f.date);if(NK===k)return;NK=k;
+ const o=NOTES.find(x=>nk(x.course,x.date)===k),t=o?o.text:"";$("nt").value=t;$("ntp").textContent=t;c.classList.toggle("noprint",!t);$("nm").textContent=o&&o.at?"최종 저장: "+o.at:""}
+$("nt").oninput=()=>{$("ntp").textContent=$("nt").value;$("ncard").classList.toggle("noprint",!$("nt").value.trim())};
+$("nsv").onclick=async()=>{const f=resp[0];if(!f)return;$("nm").textContent="저장 중…";
+ try{const r=await fetch(SURVEY_API,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({action:"note",key:KEY,course:f.course||"",date:f.date||"",text:$("nt").value.trim()})});
+  if(!(await r.json()).ok)throw 0;await load();render();$("nm").textContent="저장되었습니다.";$("rf2").click()}catch(e){$("nm").textContent="저장 실패"}};
 $("pr").onclick=()=>print();
 $("cs").onclick=()=>{const ids=CATS.flatMap(([,q])=>q.map(x=>x[0])),q=s=>'"'+String(s).replace(/"/g,'""')+'"';
  const csv="\ufeff"+["제출시각","과정명","연수일자",...ids,"건의사항","희망과정"].join(",")+"\n"+resp.map(r=>[r.at,q(r.course),q(r.date),...ids.map(i=>r.sc[i]),q(r.c1),q(r.c2)].join(",")).join("\n");
@@ -112,11 +122,12 @@ const col=v=>v>=4.5?"#1b8a5a":v>=4?"#e3c24a":"#d34a4a";
 const iA=(rs,id)=>avg(rs.map(r=>r.sc[id]).filter(Boolean)),cA=(rs,ids)=>avg(ids.map(i=>iA(rs,i)).filter(x=>!isNaN(x))),oA=rs=>cA(rs,IDS);
 const ds=r=>{const m=(r.date||"").match(/(\d{4})\.(\d{1,2})\.(\d{1,2})/);return m?m[1]+m[2].padStart(2,"0")+m[3].padStart(2,"0"):(r.at||"").slice(0,10).replace(/-/g,"")};
 let KEY="";
-async function load(){const r=await fetch(SURVEY_API+"?action=results&key="+encodeURIComponent(KEY)),j=await r.json();if(!j.ok)throw 0;return j.responses}
-async function run(){const all=await load(),m=new Map();
- all.forEach(r=>{const k=(r.course||"(과정 미지정)")+"|"+(r.date||"");if(!m.has(k))m.set(k,{t:r.course||"(과정 미지정)",d:r.date||"",s:ds(r),rs:[]});m.get(k).rs.push(r)});
- const G=[...m.values()].sort((a,b)=>a.s<b.s?-1:a.s>b.s?1:0);render(all,G)}
-function render(all,G){
+async function load(){const r=await fetch(SURVEY_API+"?action=results&key="+encodeURIComponent(KEY)),j=await r.json();if(!j.ok)throw 0;return j}
+const nk=(c,d)=>(c||"(과정 미지정)")+"|"+(d||""),ty=t=>{const x=String(t).match(/^\s*\[(필수|선택)\]/);return x?x[1]:"기타"};
+async function run(){const J=await load(),all=J.responses,m=new Map();
+ all.forEach(r=>{const k=(r.course||"(과정 미지정)")+"|"+(r.date||"");if(!m.has(k))m.set(k,{t:r.course||"(과정 미지정)",d:r.date||"",s:ds(r),rs:[],cap:0});const g=m.get(k);g.rs.push(r);g.cap=Math.max(g.cap,r.n||0)});
+ const G=[...m.values()].sort((a,b)=>a.s<b.s?-1:a.s>b.s?1:0);G.forEach(g=>{g.ty=ty(g.t);if(J.course&&g.t===J.course.title&&g.d===J.course.date&&J.course.n>0)g.cap=J.course.n});render(all,G,J.notes||[])}
+function render(all,G,NT){
  const last=G[G.length-1],prev=G[G.length-2],tot=oA(all),lv=last?oA(last.rs):NaN,pv=prev?oA(prev.rs):NaN,dl=lv-pv;
  $("kp").innerHTML=`<div class="stat"><div>${G.length}</div><span>진행 과정 수</span></div><div class="stat"><div>${all.length}</div><span>누적 응답</span></div><div class="stat"><div>${f2(tot)}</div><span>전체 평균 (5점)</span></div><div class="stat"><div>${f2(lv)}</div><span>최근 과정 평균${!isNaN(dl)?` <b class="${dl>=0?"up":"dn"}">${dl>=0?"▲":"▼"}${Math.abs(dl).toFixed(2)}</b>`:""}</span></div>`;
  const it=IDS.map(id=>[id,iA(all,id)]).filter(x=>!isNaN(x[1])).sort((a,b)=>a[1]-b[1]);
@@ -134,8 +145,13 @@ function render(all,G){
  if(it.length)ins.push(`가장 높은 문항: ${it[it.length-1][0]} ${esc(TXT[it[it.length-1][0]])} (${it[it.length-1][1].toFixed(2)})`);
  if(wl.length)ins.push(`가장 많이 요청된 과정: <b>${esc(wl[0][0])}</b> (${wl[0][1]}건)`);
  $("ins").innerHTML=ins.map(s=>`<li>${s}</li>`).join("")||"<li>응답이 없습니다.</li>";
- chart(G);
- $("tb2").innerHTML=`<tr><th class="l">과정</th><th>일자</th><th>응답</th><th>전체</th>${CATS.map(([c])=>`<th>${c}</th>`).join("")}</tr>`+[...G].reverse().map(g=>`<tr><td class="l" title="${esc(g.t)}">${esc(g.t)}</td><td>${esc(g.d)}</td><td>${g.rs.length}</td><td><b>${f2(oA(g.rs))}</b></td>${CATS.map(([,q])=>`<td>${f2(cA(g.rs,q.map(x=>x[0])))}</td>`).join("")}</tr>`).join("");
+chart(G);
+ const tr3=["필수","선택","기타"].map(t=>{const gs=G.filter(g=>g.ty===t);if(!gs.length)return"";const rs=gs.flatMap(g=>g.rs),cg=gs.filter(g=>g.cap>0),cn=cg.reduce((a,g)=>a+g.cap,0),rn=cg.reduce((a,g)=>a+g.rs.length,0);
+  return `<tr><td class="l"><b>${t}</b></td><td>${gs.length}</td><td>${rs.length}</td><td>${cn>0?Math.round(rn/cn*100)+"%":"-"}</td><td><b>${f2(oA(rs))}</b></td>${CATS.map(([,q])=>`<td>${f2(cA(rs,q.map(x=>x[0])))}</td>`).join("")}</tr>`}).join("");
+ $("tb3").innerHTML=tr3?`<tr><th class="l">구분</th><th>과정 수</th><th>응답</th><th>응답률</th><th>전체</th>${CATS.map(([c])=>`<th>${c}</th>`).join("")}</tr>`+tr3:'<tr><td class="l mut">데이터가 없습니다.</td></tr>';
+ const nm=new Map(NT.map(x=>[nk(x.course,x.date),x])),gd=[...G].reverse(),done=gd.filter(g=>(nm.get(nk(g.t,g.d))||{}).text),miss=gd.length-done.length;
+ $("nl").innerHTML=gd.length?`<p class="mut" style="margin:0 0 10px">개선·조치 기록 <b>${done.length}</b> / ${gd.length}개 과정`+(miss?` · 미작성 ${miss}개 (결과보고서 탭에서 작성)`:" · 모두 작성됨")+`</p>`+(done.map(g=>`<div class="cm">${esc(nm.get(nk(g.t,g.d)).text)}<div class="mut">${esc(g.t)} · ${esc(g.d)}</div></div>`).join("")||'<span class="mut">작성된 개선·조치 기록이 없습니다.</span>'):'<span class="mut">데이터가 없습니다.</span>';
+ $("tb2").innerHTML=`<tr><th class="l">과정</th><th>일자</th><th>수강</th><th>응답</th><th>응답률</th><th>전체</th>${CATS.map(([c])=>`<th>${c}</th>`).join("")}</tr>`+[...G].reverse().map(g=>`<tr><td class="l" title="${esc(g.t)}">${esc(g.t)}</td><td>${esc(g.d)}</td><td>${g.cap>0?g.cap:"-"}</td><td>${g.rs.length}</td><td>${g.cap>0?Math.round(g.rs.length/g.cap*100)+"%":"-"}</td><td><b>${f2(oA(g.rs))}</b></td>${CATS.map(([,q])=>`<td>${f2(cA(g.rs,q.map(x=>x[0])))}</td>`).join("")}</tr>`).join("");
  const scH=[...G].reverse().map(g=>{const o=oA(g.rs),cv=CATS.map(([c,q])=>[c,cA(g.rs,q.map(x=>x[0]))]);return `<div class="sc"><div class="sct" title="${esc(g.t)}"><span class="scn">${esc(g.t)}</span><span class="mut">${esc(g.d)} · ${g.rs.length}명</span></div><div class="ib"><span class="tr"><i style="width:${(o||0)/5*100}%;background:${col(o)}"></i></span><b>${f2(o)}</b></div><div class="mut" style="font-size:12.5px">${cv.map(([c,v])=>`${c} <b>${f2(v)}</b>`).join(" · ")}</div></div>`}).join("");
  $("sc").innerHTML=scH||'<span class="mut">데이터가 없습니다.</span>';
  const sg=[...all].reverse().filter(r=>r.c1).slice(0,10);
