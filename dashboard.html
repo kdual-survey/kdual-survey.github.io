@@ -63,7 +63,9 @@ const COL=["#1b8a5a","#6cc49a","#e3c24a","#e8914a","#d34a4a"];let KEY="",course=
 const avg=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:0,fmt=x=>resp.length?x.toFixed(2):"-";
 async function load(){const r=await fetch(SURVEY_API+"?action=results&key="+encodeURIComponent(KEY));const j=await r.json();if(!j.ok)throw 0;course=j.course;allResp=j.responses;CAT=j.catalog||[];buildSel();buildCourseSel();return j}
 function buildSel(){const sel=$("sel"),cur=sel.value||"*",m=new Map();allResp.forEach(r=>{const k=rk(r);if(!m.has(k))m.set(k,{n:0,r})  ;m.get(k).n++});
- sel.innerHTML=`<option value="*">전체 누적 (${m.size}개 과정, ${allResp.length}명)</option>`+[...m].map(([k,v])=>`<option value="${esc(k)}">${esc(v.r.course||"(과정 미지정)")} · ${esc(v.r.date||"")} (${v.n}명)</option>`).join("");
+ const dk=r=>{const x=(r.date||"").match(/(\d{4})\.(\d{1,2})\.(\d{1,2})/);return x?x[1]+x[2].padStart(2,"0")+x[3].padStart(2,"0"):(r.at||"").slice(0,10).replace(/-/g,"")};
+ const ms=[...m].sort((a,b)=>{const x=dk(a[1].r),y=dk(b[1].r);return x<y?1:x>y?-1:0});
+ sel.innerHTML=`<option value="*">전체 누적 (${m.size}개 과정, ${allResp.length}명)</option>`+ms.map(([k,v])=>`<option value="${esc(k)}">${esc(v.r.course||"(과정 미지정)")} · ${esc(v.r.date||"")} (${v.n}명)</option>`).join("");
  sel.value=[...sel.options].some(o=>o.value===cur)?cur:"*";resp=sel.value==="*"?allResp:allResp.filter(r=>rk(r)===sel.value)}
 $("sel").onchange=()=>{buildSel();render()};
 $("rf").onclick=async()=>{try{await load();render()}catch(e){alert("불러오기 실패")}};
@@ -78,11 +80,15 @@ $("iDp").onchange=()=>{const v=$("iDp").value;if(!v)return;const d=new Date(v+"T
 function fill(){setSel(course.title||"");$("iD").value=course.date||"";$("iI").value=course.instr||"";$("iN").value=course.n||""}
 $("sv").onclick=async()=>{if(!$("iT").value.trim()){$("svm").textContent="과정명을 선택하거나 입력하세요.";return}try{const r=await fetch(SURVEY_API,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({action:"course",key:KEY,title:$("iT").value.trim(),date:$("iD").value.trim(),instr:$("iI").value.trim(),n:parseInt($("iN").value)||0})});
  if(!(await r.json()).ok)throw 0;await load();render();$("svm").textContent="저장되었습니다."}catch(e){$("svm").textContent="저장 실패"}};
+const CN="①②③④⑤⑥⑦⑧⑨⑩";
+function instH(v){const L=String(v||"").split(/\n/).map(x=>x.trim().replace(/^([①-⑩]|\(?\d{1,2}[.)])\s*/,"")).filter(Boolean);
+ if(!L.length)return"";if(L.length===1)return"강사: "+esc(L[0])+"<br>";
+ return '<div class="inst"><span>강사:</span><span class="lst">'+L.map((t,i)=>'<span class="it"><span class="no">'+(CN[i]||i+1)+'</span><span>'+esc(t)+'</span></span>').join("")+'</span></div>'}
 function render(){const n=resp.length,rate=course.n>0?Math.round(n/course.n*100)+"%":"-";
  const all0=$("sel").value==="*",cur=$("sel").value===(course.title+"|"+course.date),f=resp[0]||{};
  const nm=all0?"전체 누적":(f.course||"(과정 미지정)"),dt=all0?[...new Set(allResp.map(r=>r.date).filter(Boolean))].join(", "):(f.date||"");
  const rate2=cur&&course.n>0?Math.round(n/course.n*100)+"%":"-";
- $("meta").innerHTML=`과정명: ${esc(nm)}<br>연수일자: ${esc(dt)}`+(cur?`<br>강사: ${esc(course.instr||"").replace(/\n/g,"<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;")}<br>수강 / 응답인원: ${course.n||0}명 / ${n}명 (응답률 ${rate2})`:`<br>응답인원: ${n}명`);
+ $("meta").innerHTML=`과정명: ${esc(nm)}<br>연수일자: ${esc(dt)}`+(cur?`<br>${instH(course.instr)}수강 / 응답인원: ${course.n||0}명 / ${n}명 (응답률 ${rate2})`:`<br>응답인원: ${n}명`);
  const all=[],catAv=[];let rows=`<tr><th class="l">문항</th><th>평균</th><th>분포</th><th>응답</th></tr>`;
  for(const[c,qs]of CATS){const ca=[];rows+=`<tr class="cat"><td class="l" colspan="4">${c}</td></tr>`;
   for(const[id,t]of qs){const v=resp.map(r=>r.sc[id]).filter(Boolean);ca.push(...v);all.push(...v);const d=[5,4,3,2,1].map(k=>v.filter(x=>x===k).length);
@@ -135,7 +141,7 @@ function render(all,G){
  const sg=[...all].reverse().filter(r=>r.c1).slice(0,10);
  $("sg").innerHTML=sg.length?sg.map(r=>`<div class="cm">${esc(r.c1)}<div class="mut">${esc(r.course||"")} · ${esc(r.date||"")}</div></div>`).join(""):'<span class="mut">등록된 건의 사항이 없습니다.</span>'}
 function chart(G){const el=$("tr");if(G.length<2){el.innerHTML='<span class="mut">과정이 2개 이상 쌓이면 추이 그래프가 표시됩니다.</span>';return}
- const W=640,H=230,L=36,R=12,T=14,B=44,S=[["전체","var(--pri)",G.map(g=>oA(g.rs)),3],...CATS.map(([c,q],i)=>[c,["#1b8a5a","#e8914a","#8a5ad6"][i],G.map(g=>cA(g.rs,q.map(x=>x[0]))),1.6])];
+ const W=640,H=240,L=36,R=12,T=34,B=44,S=[["전체","var(--pri)",G.map(g=>oA(g.rs)),3],...CATS.map(([c,q],i)=>[c,["#1b8a5a","#e8914a","#8a5ad6"][i],G.map(g=>cA(g.rs,q.map(x=>x[0]))),1.6])];
  const v=S.flatMap(s=>s[2]).filter(x=>!isNaN(x)),lo=Math.max(1,Math.floor(Math.min(...v)-0.5)),hi=5,X=i=>L+(W-L-R)*(G.length<2?.5:i/(G.length-1)),Y=y=>T+(H-T-B)*(1-(y-lo)/(hi-lo));
  let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="과정별 만족도 추이">`;
  for(let y=lo;y<=hi;y+=.5)s+=`<line x1="${L}" x2="${W-R}" y1="${Y(y)}" y2="${Y(y)}" stroke="#dbe3ee"/><text x="${L-6}" y="${Y(y)+4}" text-anchor="end">${y.toFixed(1)}</text>`;
