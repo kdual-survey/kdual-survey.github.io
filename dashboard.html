@@ -21,19 +21,23 @@
 .ci{display:block;width:100%;text-align:left;background:var(--bg);border:1.5px solid var(--bd);border-radius:10px;padding:10px 12px;margin:0 0 8px;font:inherit;color:var(--tx);cursor:pointer}
 .ci:hover{border-color:var(--pri)}.ci.on{border-color:var(--pri);background:var(--soft)}.ci b{display:block;font-size:15px;line-height:1.4}.ci small{color:var(--mut);font-size:12.5px}
 @media(max-width:1000px){.p3g{flex-direction:column}#p3 #lc{flex:none;width:100%;position:static;max-height:320px}}@media(max-width:800px){.side-actions{flex-direction:row;flex-wrap:wrap}.side-actions .btn{flex:1 1 auto;width:auto;text-align:center;padding:10px 8px;font-size:13px}.tabs{flex-wrap:nowrap}.tabs button{padding:10px 12px}}
+#app:not([data-t="p1"]) #pr1,#app:not([data-t="p1"]) #cs1{display:none}
+#sg{max-height:560px;overflow-y:auto;padding-right:4px}.sgc{padding:12px 0;border-top:1px solid var(--bd)}.sgc:first-child{border-top:0;padding-top:0}
+.sgh{display:flex;flex-direction:column;margin-bottom:6px}.sgh b{font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.sgh .mut{font-size:12.5px}
+.sgc ul{margin:0;padding-left:18px;font-size:14px}.sgc li{margin:3px 0}.sgc details{margin-top:6px}.sgc summary{cursor:pointer;color:var(--pri);font-size:13px;font-weight:600}.sgc details .cm{margin:6px 0}
+@media print{.p1g{display:block}.p1g .card{margin-bottom:12px;break-inside:avoid}#sc,#sg{max-height:none!important;overflow:visible!important}.sgc{break-inside:avoid}}
 </style></head><body>
 <header class="noprint"><div class="bar"><div class="brandw"><img class="logo" src="logo.png" alt="한국공학대학교 일학습병행 공동훈련센터 지원단"><span class="sub">만족도 조사 관리자</span></div><a href="index.html">수강생 설문 ↗</a></div></header>
 <main><div id="lg" class="card" style="max-width:420px;margin:40px auto"><h2>관리자 확인</h2><label class="f" for="pw">관리자 키</label><input type="password" id="pw" autocomplete="current-password"><div id="le" class="err"></div><button class="btn" id="go">확인</button></div>
 <div id="app" class="hide" data-t="p1">
 <div class="side noprint"><div class="tabs" role="tablist"><button class="on" data-t="p1">📊&nbsp; 대시보드</button><button data-t="p2">📋&nbsp; 결과보고서</button><button data-t="p3">⚙️&nbsp; 과정 설정</button></div>
-<div class="side-actions"><button class="btn" id="pr" type="button">🖨️ 보고서 인쇄 / PDF 저장</button><button class="btn sec" id="cs" type="button">⬇️ 응답 CSV 내려받기</button><button class="btn sec" id="rf" type="button">🔄 새로고침</button></div></div>
-<div id="p1"><div class="p1g">
+<div class="side-actions"><button class="btn" id="pr1" type="button">🖨️ 대시보드 인쇄 / PDF 저장</button><button class="btn sec" id="cs1" type="button">⬇️ 대시보드 CSV 내려받기</button><button class="btn" id="pr" type="button">🖨️ 보고서 인쇄 / PDF 저장</button><button class="btn sec" id="cs" type="button">⬇️ 응답 CSV 내려받기</button><button class="btn sec" id="rf" type="button">🔄 새로고침</button></div></div>
+<div id="p1"><div class="po" style="margin-bottom:12px"><h2 style="margin:0">직무연수 만족도 대시보드</h2><span class="mut" id="pd"></span></div><div class="p1g">
 <div class="card"><h2>과정별 만족도 추이</h2><div id="tr"></div></div>
 <div class="card"><h2>과정별 만족도 점수</h2><div id="sc"></div><p class="mut" style="margin:12px 0 0;word-break:keep-all"><span style="color:#1b8a5a">■</span> 4.5 이상 우수 · <span style="color:#e3c24a">■</span> 4.0~4.49 양호 · <span style="color:#d34a4a">■</span> 4.0 미만 개선 필요</p></div>
 <div class="card"><h2>과정별 비교</h2><div class="scroll"><table id="tb2"></table></div></div>
 <div class="card"><h2>최근 건의 사항</h2><div id="sg"></div></div>
-<div class="card"><h2>필수·선택 과정 비교</h2><div class="scroll"><table id="tb3"></table></div><p class="mut" style="margin:12px 0 0">과정명 앞의 [필수]/[선택] 표기를 기준으로 집계합니다.</p></div>
-<div class="card"><h2>환류(개선·조치) 현황</h2><div id="nl"></div></div>
+</div>
 </div>
 <div id="p1x" class="hide"><div class="stats" id="kp"></div>
 <div class="card"><h2>핵심 요약</h2><ul class="ins" id="ins" style="margin:0;padding-left:20px"></ul></div>
@@ -121,13 +125,18 @@ const avg=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:NaN,f2=x=>isNaN(x)?"-":x.t
 const col=v=>v>=4.5?"#1b8a5a":v>=4?"#e3c24a":"#d34a4a";
 const iA=(rs,id)=>avg(rs.map(r=>r.sc[id]).filter(Boolean)),cA=(rs,ids)=>avg(ids.map(i=>iA(rs,i)).filter(x=>!isNaN(x))),oA=rs=>cA(rs,IDS);
 const ds=r=>{const m=(r.date||"").match(/(\d{4})\.(\d{1,2})\.(\d{1,2})/);return m?m[1]+m[2].padStart(2,"0")+m[3].padStart(2,"0"):(r.at||"").slice(0,10).replace(/-/g,"")};
-let KEY="";
+let KEY="",LAST=null;
 async function load(){const r=await fetch(SURVEY_API+"?action=results&key="+encodeURIComponent(KEY)),j=await r.json();if(!j.ok)throw 0;return j}
-const nk=(c,d)=>(c||"(과정 미지정)")+"|"+(d||""),ty=t=>{const x=String(t).match(/^\s*\[(필수|선택)\]/);return x?x[1]:"기타"};
+const nk=(c,d)=>(c||"(과정 미지정)")+"|"+(d||""),SGX=/특별한|내용|건의|사항|의견|해당|없습니다|없음|없슴|없어요|수고|많으셨습니다|많으셨어요|하셨습니다|고생|감사합니다|감사해요|감사|고맙습니다|좋았습니다|좋은|강의|입니다/g,
+triv=t=>t.replace(SGX,"").replace(/[\s.!~,·]/g,"")==="",
+clip=(t,n)=>{const f=t.trim().split(/\n/)[0],m=f.match(/^.+?[.!?](?=\s|$)/),x=m?m[0]:f;return x.length>n?x.slice(0,n)+"…":x},
+sgOf=g=>[...new Set(g.rs.map(r=>String(r.c1||"").trim()).filter(Boolean))].filter(t=>!triv(t)),
+ty=t=>{const x=String(t).match(/^\s*\[(필수|선택)\]/);return x?x[1]:"기타"};
 async function run(){const J=await load(),all=J.responses,m=new Map();
  all.forEach(r=>{const k=(r.course||"(과정 미지정)")+"|"+(r.date||"");if(!m.has(k))m.set(k,{t:r.course||"(과정 미지정)",d:r.date||"",s:ds(r),rs:[],cap:0});const g=m.get(k);g.rs.push(r);g.cap=Math.max(g.cap,r.n||0)});
  const G=[...m.values()].sort((a,b)=>a.s<b.s?-1:a.s>b.s?1:0);G.forEach(g=>{g.ty=ty(g.t);if(J.course&&g.t===J.course.title&&g.d===J.course.date&&J.course.n>0)g.cap=J.course.n});render(all,G,J.notes||[])}
 function render(all,G,NT){
+ LAST={all,G,NT};
  const last=G[G.length-1],prev=G[G.length-2],tot=oA(all),lv=last?oA(last.rs):NaN,pv=prev?oA(prev.rs):NaN,dl=lv-pv;
  $("kp").innerHTML=`<div class="stat"><div>${G.length}</div><span>진행 과정 수</span></div><div class="stat"><div>${all.length}</div><span>누적 응답</span></div><div class="stat"><div>${f2(tot)}</div><span>전체 평균 (5점)</span></div><div class="stat"><div>${f2(lv)}</div><span>최근 과정 평균${!isNaN(dl)?` <b class="${dl>=0?"up":"dn"}">${dl>=0?"▲":"▼"}${Math.abs(dl).toFixed(2)}</b>`:""}</span></div>`;
  const it=IDS.map(id=>[id,iA(all,id)]).filter(x=>!isNaN(x[1])).sort((a,b)=>a[1]-b[1]);
@@ -146,16 +155,12 @@ function render(all,G,NT){
  if(wl.length)ins.push(`가장 많이 요청된 과정: <b>${esc(wl[0][0])}</b> (${wl[0][1]}건)`);
  $("ins").innerHTML=ins.map(s=>`<li>${s}</li>`).join("")||"<li>응답이 없습니다.</li>";
 chart(G);
- const tr3=["필수","선택","기타"].map(t=>{const gs=G.filter(g=>g.ty===t);if(!gs.length)return"";const rs=gs.flatMap(g=>g.rs),cg=gs.filter(g=>g.cap>0),cn=cg.reduce((a,g)=>a+g.cap,0),rn=cg.reduce((a,g)=>a+g.rs.length,0);
-  return `<tr><td class="l"><b>${t}</b></td><td>${gs.length}</td><td>${rs.length}</td><td>${cn>0?Math.round(rn/cn*100)+"%":"-"}</td><td><b>${f2(oA(rs))}</b></td>${CATS.map(([,q])=>`<td>${f2(cA(rs,q.map(x=>x[0])))}</td>`).join("")}</tr>`}).join("");
- $("tb3").innerHTML=tr3?`<tr><th class="l">구분</th><th>과정 수</th><th>응답</th><th>응답률</th><th>전체</th>${CATS.map(([c])=>`<th>${c}</th>`).join("")}</tr>`+tr3:'<tr><td class="l mut">데이터가 없습니다.</td></tr>';
- const nm=new Map(NT.map(x=>[nk(x.course,x.date),x])),gd=[...G].reverse(),done=gd.filter(g=>(nm.get(nk(g.t,g.d))||{}).text),miss=gd.length-done.length;
- $("nl").innerHTML=gd.length?`<p class="mut" style="margin:0 0 10px">개선·조치 기록 <b>${done.length}</b> / ${gd.length}개 과정`+(miss?` · 미작성 ${miss}개 (결과보고서 탭에서 작성)`:" · 모두 작성됨")+`</p>`+(done.map(g=>`<div class="cm">${esc(nm.get(nk(g.t,g.d)).text)}<div class="mut">${esc(g.t)} · ${esc(g.d)}</div></div>`).join("")||'<span class="mut">작성된 개선·조치 기록이 없습니다.</span>'):'<span class="mut">데이터가 없습니다.</span>';
  $("tb2").innerHTML=`<tr><th class="l">과정</th><th>일자</th><th>수강</th><th>응답</th><th>응답률</th><th>전체</th>${CATS.map(([c])=>`<th>${c}</th>`).join("")}</tr>`+[...G].reverse().map(g=>`<tr><td class="l" title="${esc(g.t)}">${esc(g.t)}</td><td>${esc(g.d)}</td><td>${g.cap>0?g.cap:"-"}</td><td>${g.rs.length}</td><td>${g.cap>0?Math.round(g.rs.length/g.cap*100)+"%":"-"}</td><td><b>${f2(oA(g.rs))}</b></td>${CATS.map(([,q])=>`<td>${f2(cA(g.rs,q.map(x=>x[0])))}</td>`).join("")}</tr>`).join("");
  const scH=[...G].reverse().map(g=>{const o=oA(g.rs),cv=CATS.map(([c,q])=>[c,cA(g.rs,q.map(x=>x[0]))]);return `<div class="sc"><div class="sct" title="${esc(g.t)}"><span class="scn">${esc(g.t)}</span><span class="mut">${esc(g.d)} · ${g.rs.length}명</span></div><div class="ib"><span class="tr"><i style="width:${(o||0)/5*100}%;background:${col(o)}"></i></span><b>${f2(o)}</b></div><div class="mut" style="font-size:12.5px">${cv.map(([c,v])=>`${c} <b>${f2(v)}</b>`).join(" · ")}</div></div>`}).join("");
  $("sc").innerHTML=scH||'<span class="mut">데이터가 없습니다.</span>';
- const sg=[...all].reverse().filter(r=>r.c1).slice(0,10);
- $("sg").innerHTML=sg.length?sg.map(r=>`<div class="cm">${esc(r.c1)}<div class="mut">${esc(r.course||"")} · ${esc(r.date||"")}</div></div>`).join(""):'<span class="mut">등록된 건의 사항이 없습니다.</span>'}
+ $("sg").innerHTML=[...G].reverse().map(g=>{const ms=sgOf(g),h=`<div class="sgh"><b title="${esc(g.t)}">${esc(g.t)}</b><span class="mut">${esc(g.d)} · 건의 ${ms.length}건</span></div>`;
+  if(!ms.length)return `<div class="sgc">${h}<div class="mut" style="font-size:14px">특별한 건의 사항 없음</div></div>`;
+  return `<div class="sgc">${h}<ul>${ms.slice(0,3).map(t=>`<li>${esc(clip(t,70))}</li>`).join("")}</ul>`+(ms.length>3||ms.some(t=>clip(t,70)!==t)?`<details><summary>${ms.length>3?`외 ${ms.length-3}건 포함 `:""}원문 전체 보기</summary>${ms.map(t=>`<div class="cm">${esc(t)}</div>`).join("")}</details>`:"")+`</div>`}).join("")||'<span class="mut">등록된 건의 사항이 없습니다.</span>'}
 function chart(G){const el=$("tr");if(G.length<2){el.innerHTML='<span class="mut">과정이 2개 이상 쌓이면 추이 그래프가 표시됩니다.</span>';return}
  const W=640,H=240,L=36,R=12,T=34,B=44,S=[["전체","var(--pri)",G.map(g=>oA(g.rs)),3],...CATS.map(([c,q],i)=>[c,["#1b8a5a","#e8914a","#8a5ad6"][i],G.map(g=>cA(g.rs,q.map(x=>x[0]))),1.6])];
  const v=S.flatMap(s=>s[2]).filter(x=>!isNaN(x)),lo=Math.max(1,Math.floor(Math.min(...v)-0.5)),hi=5,X=i=>L+(W-L-R)*(G.length<2?.5:i/(G.length-1)),Y=y=>T+(H-T-B)*(1-(y-lo)/(hi-lo));
@@ -165,6 +170,14 @@ function chart(G){const el=$("tr");if(G.length<2){el.innerHTML='<span class="mut
  S.forEach(([n,c,d,w],k)=>{const p=d.map((y,i)=>isNaN(y)?null:[X(i),Y(y),y]).filter(Boolean);s+=`<polyline fill="none" style="stroke:${c}" stroke-width="${w}" points="${p.map(q=>q[0]+","+q[1]).join(" ")}"/>`;p.forEach(q=>{s+=`<circle cx="${q[0]}" cy="${q[1]}" r="${k?3:4.5}" style="fill:${c}"/>`;if(!k)s+=`<text x="${q[0]}" y="${q[1]-9}" text-anchor="middle" style="fill:${c};font-weight:700">${q[2].toFixed(2)}</text>`})});
  S.forEach(([n,c],i)=>{s+=`<rect x="${L+i*100}" y="${H-12}" width="10" height="10" rx="2" style="fill:${c}"/><text x="${L+i*100+14}" y="${H-3}">${n}</text>`});
  el.innerHTML=s+"</svg>"}
+const stamp=()=>{const d=new Date();return d.getFullYear()+String(d.getMonth()+1).padStart(2,"0")+String(d.getDate()).padStart(2,"0")};
+let _t="",_d=[];
+$("pr1").onclick=()=>{_d=[...document.querySelectorAll("#p1 details")];_d.forEach(x=>x.open=true);_t=document.title;document.title="만족도_대시보드_"+stamp();$("pd").textContent="출력일: "+new Date().toLocaleDateString("ko-KR");print()};
+window.addEventListener("afterprint",()=>{if(_t){document.title=_t;_t="";_d.forEach(x=>x.open=false)}});
+$("cs1").onclick=()=>{if(!LAST||!LAST.G.length){alert("내려받을 데이터가 없습니다.");return}
+ const q=x=>'"'+String(x).replace(/"/g,'""')+'"',H=["과정명","연수일자","수강","응답","응답률",...["전체",...CATS.map(c=>c[0])],"건의 사항(요약 대상)"];
+ const rows=[...LAST.G].reverse().map(g=>[q(g.t),q(g.d),g.cap>0?g.cap:"",g.rs.length,g.cap>0?Math.round(g.rs.length/g.cap*100)+"%":"",f2(oA(g.rs)),...CATS.map(([,qs])=>f2(cA(g.rs,qs.map(x=>x[0])))),q(sgOf(g).join(" / "))].join(","));
+ const a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["\ufeff"+H.join(",")+"\n"+rows.join("\n")],{type:"text/csv;charset=utf-8"}));a.download="만족도_대시보드_"+stamp()+".csv";a.click()};
 $("rf2").onclick=()=>run().catch(()=>alert("불러오기 실패"));
 window.DashStart=async k=>{KEY=k;await run()};
 })();</script>
