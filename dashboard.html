@@ -326,8 +326,7 @@ function fill(){setSel(course.title||"");$("iD").value=course.date||"";$("iI").v
 $("sv").onclick=async()=>{if(!$("iT").value.trim()){$("svm").textContent="과정명을 선택하거나 입력하세요.";return}try{const r=await fetch(SURVEY_API,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({action:"course",key:KEY,title:$("iT").value.trim(),date:$("iD").value.trim(),instr:$("iI").value.trim(),n:parseInt($("iN").value)||0})});
  if(!(await r.json()).ok)throw 0;await load();render();renderDoc();$("svm").textContent="저장되었습니다."}catch(e){$("svm").textContent="저장 실패"}};
 const CN="①②③④⑤⑥⑦⑧⑨⑩";
-function instH(v){const L=String(v||"").split(/
-/).map(x=>x.trim().replace(/^([①-⑩]|\(?\d{1,2}[.)])\s*/,"")).filter(Boolean);
+function instH(v){const L=String(v||"").split(/\n/).map(x=>x.trim().replace(/^([①-⑩]|\(?\d{1,2}[.)])\s*/,"")).filter(Boolean);
  if(!L.length)return"";if(L.length===1)return"강사: "+esc(L[0])+"<br>";
  return '<div class="inst"><span>강사:</span><span class="lst">'+L.map((t,i)=>'<span class="it"><span class="no">'+(CN[i]||i+1)+'</span><span>'+esc(t)+'</span></span>').join("")+'</span></div>'}
 
@@ -376,8 +375,7 @@ function render(){const n=resp.length;
 
  const c2Clean=resp.map(r=>String(r.c2||"").trim()).filter(isMeaningful);
  const wc=new Map();
- c2Clean.forEach(raw=>raw.split(/[
-,;/]+/).map(s=>s.trim()).filter(isMeaningful).forEach(s=>{const k=s.replace(/\s+/g," ");wc.set(k,(wc.get(k)||0)+1)}));
+ c2Clean.forEach(raw=>raw.split(/[\n,;/]+/).map(s=>s.trim()).filter(isMeaningful).forEach(s=>{const k=s.replace(/\s+/g," ");wc.set(k,(wc.get(k)||0)+1)}));
  const wl=[...wc].sort((a,b)=>b[1]-a[1]).slice(0,6);
  $("wh2").innerHTML=wl.length?wl.map(([k,cnt])=>`<div class="ib"><span class="lb" style="flex-basis:78%">${esc(k)}</span><b style="flex:1">${cnt}건</b></div>`).join(""):'<span class="mut">등록된 희망 과정이 없습니다.</span>';
  $("wh2-det").classList.toggle("hide",!c2Clean.length);
@@ -413,8 +411,7 @@ function renderDoc(){
     if(isCur&&course.instr)rawInstr=course.instr;
     else{const cat=CAT.find(x=>x.title===cTitle);if(cat&&cat.instr)rawInstr=cat.instr}
   }
-  const instLines=String(rawInstr||"").split(/
-/).map(x=>x.trim().replace(/^([①-⑩]|\(?\d{1,2}[.)])\s*/,"")).filter(Boolean);
+  const instLines=String(rawInstr||"").split(/\n/).map(x=>x.trim().replace(/^([①-⑩]|\(?\d{1,2}[.)])\s*/,"")).filter(Boolean);
   if(!instLines.length)$("dInstr").textContent="-";
   else if(instLines.length===1)$("dInstr").textContent=instLines[0];
   else $("dInstr").innerHTML=instLines.map((t,i)=>`${CN[i]||i+1} ${esc(t)}`).join("<br>");
@@ -469,8 +466,7 @@ function renderDoc(){
     if(noteText){
       $("dNoteTxt").textContent=noteText;
     }else if(list.length){
-      $("dNoteTxt").textContent=`• 종합 만족도 ${f5(oav)}(${f100(oav)})로 전반적으로 우수한 교육 성과를 달성함.
-• 수강생 건의사항 및 희망과정을 차기 교육과정 편성·운영 시 적극 반영할 예정임.`;
+      $("dNoteTxt").textContent=`• 종합 만족도 ${f5(oav)}(${f100(oav)})로 전반적으로 우수한 교육 성과를 달성함.\n• 수강생 건의사항 및 희망과정을 차기 교육과정 편성·운영 시 적극 반영할 예정임.`;
     }else{
       $("dNoteTxt").textContent="작성된 환류 계획이 없습니다.";
     }
@@ -495,11 +491,9 @@ $("pr").onclick=()=>{
 };
 window.addEventListener("afterprint",()=>{if(_t2){document.title=_t2;_t2=""}});
 
-$("pr4").onclick=()=>{const prev=document.title,c=$("dCourse").textContent.replace(/[\/:*?"<>|]/g,"_");document.title="만족도조사_결과보고서_"+c;print();setTimeout(()=>{document.title=prev},500)};
+$("pr4").onclick=()=>{const prev=document.title,c=$("dCourse").textContent.replace(/[\\/:*?"<>|]/g,"_");document.title="만족도조사_결과보고서_"+c;print();setTimeout(()=>{document.title=prev},500)};
 $("cs").onclick=()=>{const ids=CATS.flatMap(([,q])=>q.map(x=>x[0])),q=s=>'"'+String(s).replace(/"/g,'""')+'"';
- const csv="﻿"+["제출시각","과정명","연수일자",...ids,"건의사항","희망과정"].join(",")+"
-"+resp.map(r=>[r.at,q(r.course),q(r.date),...ids.map(i=>r.sc[i]),q(r.c1),q(r.c2)].join(",")).join("
-");
+ const csv="\ufeff"+["제출시각","과정명","연수일자",...ids,"건의사항","희망과정"].join(",")+"\n"+resp.map(r=>[r.at,q(r.course),q(r.date),...ids.map(i=>r.sc[i]),q(r.c1),q(r.c2)].join(",")).join("\n");
  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8"}));a.download="만족도조사_상세응답.csv";a.click()};
 window.AdminStart=async k=>{KEY=k;await load();fill();render();renderDoc()};
 })();</script>
@@ -573,9 +567,7 @@ window.addEventListener("afterprint",()=>{if(_t){document.title=_t;_t=""}});
 $("cs1").onclick=()=>{if(!LAST||!LAST.G.length){alert("내려받을 데이터가 없습니다.");return}
  const q=x=>'"'+String(x).replace(/"/g,'""')+'"',H=["과정명","연수일자","수강","응답","응답률","5점평균","100점환산","긍정응답률",...CATS.map(c=>c[0])];
  const rows=[...LAST.G].reverse().map(g=>{const oa=oA(g.rs);return [q(g.t),q(g.d),g.cap>0?g.cap:"",g.rs.length,g.cap>0?(g.rs.length/g.cap*100).toFixed(1)+"%":"",f2(oa),f100(oa),fPos(g.rs,IDS),...CATS.map(([,qs])=>f2(cA(g.rs,qs.map(x=>x[0]))))].join(",")});
- const a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["﻿"+H.join(",")+"
-"+rows.join("
-")],{type:"text/csv;charset=utf-8"}));a.download="만족도_요약대시보드_"+stamp()+".csv";a.click()};
+ const a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["\ufeff"+H.join(",")+"\n"+rows.join("\n")],{type:"text/csv;charset=utf-8"}));a.download="만족도_요약대시보드_"+stamp()+".csv";a.click()};
 $("rf2").onclick=()=>run().catch(()=>alert("불러오기 실패"));
 window.DashStart=async k=>{KEY=k;await run()};
 })();</script>
