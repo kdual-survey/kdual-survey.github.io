@@ -15,7 +15,9 @@
 .ins li{margin:6px 0;line-height:1.55}.up{color:#1b8a5a}.dn{color:#d34a4a}svg{width:100%;height:auto}svg text{font-size:11px;fill:#5b6879}.tabs{display:flex;gap:6px;margin-bottom:18px;flex-wrap:wrap}.tabs button{background:var(--card);border:1px solid var(--bd);color:var(--mut);font:inherit;font-weight:700;padding:10px 18px;border-radius:10px;cursor:pointer}.tabs button.on{background:var(--pri);border-color:var(--pri);color:#fff}main,.bar{max-width:1440px}
 .p1g{display:grid;grid-template-columns:minmax(0,1fr);gap:16px}.p1g .card{margin:0;min-width:0}
 @media(min-width:1180px){.p1g{grid-template-columns:repeat(12,minmax(0,1fr))}.p1g>.c-wide{grid-column:span 7}.p1g>.c-side{grid-column:span 5}.p1g>.c-full{grid-column:span 12}}
-#tb2 th,#tb2 td{white-space:nowrap}.po{display:none}@media print{.po{display:block}}#tb2 th.l,#tb2 td.l{width:100%;max-width:0;overflow:hidden;text-overflow:ellipsis}
+#tb2 th,#tb2 td{white-space:nowrap}.po{display:none}@media print{.po{display:block}}
+/* 과정별 비교 요약표 과정명 컬럼 너비 확보 */
+#tb2 th.l,#tb2 td.l{min-width:210px;max-width:300px;overflow:hidden;text-overflow:ellipsis}
 #tb2 tr.tot-row{background:var(--soft,#f0f5ff);font-weight:700;border-bottom:2px solid var(--pri)}
 #app{display:flex;gap:20px;align-items:flex-start}#app>div:not(.side){flex:1;min-width:0}
 .side{flex:0 0 224px;width:224px;position:sticky;top:16px}.tabs{flex-direction:column;margin:0 0 12px;background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:10px;gap:4px}
@@ -42,7 +44,7 @@
 .kpi-card .kl{font-size:13px;font-weight:600;color:var(--mut);white-space:nowrap}
 .kpi-card .ks{font-size:12px;color:var(--mut);margin-top:4px;white-space:nowrap}
 
-/* 인쇄 전용 헤더 (로고 좌측, 제목 중앙/좌측, 출력일 우측 상단) */
+/* 인쇄 전용 헤더 */
 .print-hdr{display:none}
 @media print{
   .print-hdr{
@@ -58,6 +60,14 @@
   .kpi-card .kv{font-size:19px!important}
   .p1g{display:block}
   .p1g .card{margin-bottom:12px;break-inside:avoid}
+
+  /* 인쇄 시 과정별 비교 요약표 과정명이 잘리지 않도록 최적화 */
+  #tb2{width:100%!important;table-layout:auto!important;font-size:10.5px!important}
+  #tb2 th,#tb2 td{padding:5px 4px!important}
+  #tb2 th.l,#tb2 td.l{
+    min-width:0!important;max-width:none!important;width:auto!important;
+    white-space:normal!important;word-break:keep-all!important;line-height:1.3!important;
+  }
 }
 
 /* =========================================================
@@ -160,7 +170,7 @@
 </div>
 
 <!-- =========================================================
-     탭 2: 상세 분석
+     탭 2: 상세 분석 (시사점·문항별 분포·주관식·환류 중심 — 결과보고서와 중복 제거)
      ========================================================= -->
 <div id="p2" class="hide">
 <div class="print-hdr">
@@ -173,25 +183,28 @@
 
 <div class="card noprint"><h2>분석 대상 선택</h2><select id="sel" style="width:100%;font:inherit;padding:10px;border:1.5px solid var(--bd);border-radius:10px;background:var(--bg);color:var(--tx)" aria-label="과정 선택"></select></div>
 
-<div class="card"><h2>1. 직무연수 만족도 조사 개요</h2><div id="meta" class="mut" style="line-height:1.8"></div></div>
+<!-- 1. 분석 대상 요약 -->
+<div class="card"><h2>1. 분석 대상 및 응답 현황</h2><div id="meta" class="mut" style="line-height:1.8"></div></div>
 
-<div class="stats" id="st"></div>
-
+<!-- 2. 핵심 분석 결과 및 시사점 -->
 <div class="card"><h2>2. 핵심 분석 결과 및 시사점</h2><ul class="ins" id="ins2" style="margin:0;padding-left:20px"></ul></div>
 
-<div class="card"><h2>3. 영역별·문항별 세부 결과</h2><div class="scroll"><table id="tb"></table></div>
-<p class="mut">※ 100점 환산 산식: (5점 평균 - 1) ÷ 4 × 100 &nbsp;|&nbsp; 긍정 응답률: '매우 만족(5점)' + '만족(4점)' 비율 &nbsp;|&nbsp; 분포: <span style="color:#1b8a5a">■</span>매우만족 <span style="color:#6cc49a">■</span>만족 <span style="color:#e3c24a">■</span>보통 <span style="color:#e8914a">■</span>불만 <span style="color:#d34a4a">■</span>매우불만</p></div>
+<!-- 3. 문항별 척도 응답 분포 (결과보고서와 겹치는 중복 소계/환산열 정리, 분포 시각화 집중) -->
+<div class="card"><h2>3. 문항별 척도 응답 분포</h2><div class="scroll"><table id="tb"></table></div>
+<p class="mut">※ 응답 분포 색상: <span style="color:#1b8a5a">■</span> 매우만족(5점) &nbsp;<span style="color:#6cc49a">■</span> 만족(4점) &nbsp;<span style="color:#e3c24a">■</span> 보통(3점) &nbsp;<span style="color:#e8914a">■</span> 불만(2점) &nbsp;<span style="color:#d34a4a">■</span> 매우불만(1점)</p></div>
 
+<!-- 4. 주관식(건의사항 & 희망과정 키워드 빈도) -->
 <div class="g2" style="margin-bottom:16px">
 <div class="card" style="margin:0"><h2>4. 건의 사항 <span class="cnt" id="n1"></span></h2><div id="cm1" style="max-height:360px;overflow-y:auto"></div></div>
-<div class="card" style="margin:0"><h2>5. 향후 개설 희망 과정 <span class="cnt" id="n2"></span></h2><div id="wh2" style="margin-bottom:12px"></div><details id="wh2-det"><summary style="cursor:pointer;color:var(--pri);font-size:13px;font-weight:600">희망 과정 원문 전체 보기</summary><div id="cm2" style="margin-top:8px;max-height:260px;overflow-y:auto"></div></details></div>
+<div class="card" style="margin:0"><h2>5. 향후 개설 희망 과정 (빈도 분석) <span class="cnt" id="n2"></span></h2><div id="wh2" style="margin-bottom:12px"></div><details id="wh2-det"><summary style="cursor:pointer;color:var(--pri);font-size:13px;font-weight:600">희망 과정 원문 전체 보기</summary><div id="cm2" style="margin-top:8px;max-height:260px;overflow-y:auto"></div></details></div>
 </div>
 
-<div class="card" id="ncard"><h2>6. 개선점 및 조치사항 (환류 계획)</h2><textarea id="nt" class="noprint" maxlength="3000" placeholder="예: 3-1 일정 배분 점수가 낮음 → 다음 과정 시간 조정 / 건의사항 반영 내용"></textarea><div id="ntp" class="cm po"></div><p class="noprint" style="margin-bottom:0"><button class="btn sec" id="nsv" type="button">저장</button> <span id="nm" class="mut"></span></p></div>
+<!-- 5. 환류 계획 입력 (결과보고서 5번 항목과 연동) -->
+<div class="card" id="ncard"><h2>6. 개선점 및 조치사항 (환류 계획 작성)</h2><textarea id="nt" class="noprint" maxlength="3000" placeholder="여기에 작성·저장한 내용은 '결과보고서 작성' 탭의 [5. 분석 시사점 및 환류 계획]에 자동으로 반영됩니다."></textarea><div id="ntp" class="cm po"></div><p class="noprint" style="margin-bottom:0"><button class="btn sec" id="nsv" type="button">저장</button> <span id="nm" class="mut"></span></p></div>
 </div>
 
 <!-- =========================================================
-     탭 4: 결과보고서 작성
+     탭 4: 결과보고서 작성 (공식 제출용 정형 양식)
      ========================================================= -->
 <div id="p4" class="hide">
   <div class="card noprint" style="max-width:840px;margin:0 auto 16px">
@@ -340,26 +353,19 @@ function render(){const n=resp.length;
    gm.forEach(g=>{totCap+=g.cap});courseCnt=gm.size;
  }
  const capOf=all0?totCap:((cur&&course.n>0)?course.n:Math.max(0,...resp.map(r=>r.n||0))),rate2=capOf>0?(n/capOf*100).toFixed(1)+"%":"-";
- $("meta").innerHTML=`과정명: ${esc(nm)}${all0?` (${courseCnt}개 과정)`:""}<br>연수일자: ${esc(dt)}<br>`+(cur?instH(course.instr):"")+(capOf>0?`수강 / 응답인원: ${capOf}명 / ${n}명 (응답률 ${rate2})`:`응답인원: ${n}명`);
+ $("meta").innerHTML=`<b>분석 대상:</b> ${esc(nm)}${all0?` (${courseCnt}개 과정)`:""}<br><b>연수일자:</b> ${esc(dt)}<br>`+(cur?instH(course.instr):"")+(capOf>0?`<b>참여 현황:</b> 수강 ${capOf}명 중 ${n}명 응답 (응답률 <b>${rate2}</b>)`:`<b>응답 인원:</b> ${n}명`);
 
  const all=[],catAv=[],itemAv=[];
- let rows=`<tr><th class="l">영역 및 문항</th><th>5점 평균</th><th>100점 환산</th><th>긍정률</th><th>응답 분포</th><th>응답수</th></tr>`;
- for(const[c,qs]of CATS){const ca=[];rows+=`<tr class="cat"><td class="l" colspan="6">${c}</td></tr>`;
+ // 결과보고서(4번 탭)의 정식 산출표와 겹치지 않도록, 상세분석(2번 탭)은 '5점 평균 + 긍정률 + 5점~1점 척도 분포 막대'에 집중
+ let rows=`<tr><th class="l">영역 및 문항</th><th>5점 평균</th><th>긍정률</th><th style="min-width:160px">척도 응답 분포 (5점→1점)</th><th>응답수</th></tr>`;
+ for(const[c,qs]of CATS){const ca=[];rows+=`<tr class="cat"><td class="l" colspan="5">${c}</td></tr>`;
   for(const[id,t]of qs){const v=resp.map(r=>r.sc[id]).filter(Boolean);ca.push(...v);all.push(...v);const d=[5,4,3,2,1].map(k=>v.filter(x=>x===k).length);const av=avg(v);
    if(v.length)itemAv.push([id,t,av,posRate(v)]);
-   rows+=`<tr><td class="l">${id} ${t}</td><td><b>${fmt(av)}</b></td><td>${to100(av)}</td><td>${posRate(v)}</td><td><div class="bar5">${d.map((x,i)=>`<i style="width:${v.length?x/v.length*100:0}%;background:${COL[i]}" title="${LB[5-i]} ${x}명"></i>`).join("")}</div></td><td>${v.length}</td></tr>`}
+   rows+=`<tr><td class="l">${id} ${t}</td><td><b>${fmt(av)}</b></td><td>${posRate(v)}</td><td><div class="bar5">${d.map((x,i)=>`<i style="width:${v.length?x/v.length*100:0}%;background:${COL[i]}" title="${LB[5-i]} ${x}명"></i>`).join("")}</div></td><td>${v.length}</td></tr>`}
   const cav=avg(ca);
-  rows+=`<tr style="background:var(--bg)"><td class="l"><b>▶ ${c} 영역 소계</b></td><td><b>${fmt(cav)}</b></td><td><b>${to100(cav)}</b></td><td><b>${posRate(ca)}</b></td><td></td><td></td></tr>`;
   catAv.push([c,cav,ca])}
  const oav=avg(all);
- rows+=`<tr style="background:var(--soft,#f0f5ff);border-top:2px solid var(--pri)"><td class="l"><b>■ 전체 종합 평균</b></td><td><b>${fmt(oav)}</b></td><td><b>${to100(oav)}</b></td><td><b>${posRate(all)}</b></td><td></td><td><b>${n}명</b></td></tr>`;
  $("tb").innerHTML=rows;
-
- $("st").innerHTML=`<div class="stat"><div>${n}명${capOf>0?` <small style="font-size:14px;font-weight:600">(${rate2})</small>`:""}</div><span>응답 인원${capOf>0?" (응답률)":""}</span></div>`
-  +`<div class="stat"><div>${fmt(oav)}</div><span>종합 평균 (5점)</span></div>`
-  +`<div class="stat"><div>${to100(oav)}</div><span>100점 환산 점수</span></div>`
-  +`<div class="stat"><div>${posRate(all)}</div><span>긍정 응답률 (4~5점)</span></div>`
-  +catAv.map(([c,a])=>`<div class="stat"><div>${fmt(a)}</div><span>${c}</span></div>`).join("");
 
  const ins=[];
  if(n>0){
@@ -523,7 +529,6 @@ function render(all,G){
  const totRate=totCap>0?(all.length/totCap*100).toFixed(1)+"%":"-";
  const totPos=fPos(all,IDS);
 
- // 1. 운영 과정 및 응답률 / 2. 종합 만족도(5점 / 100점 통합) / 3. 긍정 응답률 (한 줄 3개 카드)
  $("kp").innerHTML=`
   <div class="kpi-card">
     <div class="kl">운영 과정 및 응답률</div>
@@ -547,7 +552,7 @@ function render(all,G){
  chart(G);
 
  const totRow=G.length?`<tr class="tot-row"><td class="l">▶ 전체 종합 (합계 / 평균)</td><td>${G.length}개 과정</td><td>${totCap>0?totCap:"-"}</td><td>${all.length}</td><td>${totRate}</td><td>${f2(tot)}</td><td>${f100(tot)}</td><td>${totPos}</td>${CATS.map(([,q])=>`<td>${f2(cA(all,q.map(x=>x[0])))}</td>`).join("")}</tr>`:"";
- $("tb2").innerHTML=`<tr><th class="l">과정</th><th>일자</th><th>수강</th><th>응답</th><th>응답률</th><th>5점 평균</th><th>100점 환산</th><th>긍정률</th>${CATS.map(([c])=>`<th>${c}</th>`).join("")}</tr>`
+ $("tb2").innerHTML=`<tr><th class="l">과정명</th><th>일자</th><th>수강</th><th>응답</th><th>응답률</th><th>5점 평균</th><th>100점 환산</th><th>긍정률</th>${CATS.map(([c])=>`<th>${c}</th>`).join("")}</tr>`
   +totRow
   +[...G].reverse().map(g=>{const oa=oA(g.rs);return `<tr><td class="l" title="${esc(g.t)}">${esc(g.t)}</td><td>${esc(g.d)}</td><td>${g.cap>0?g.cap:"-"}</td><td>${g.rs.length}</td><td>${g.cap>0?(g.rs.length/g.cap*100).toFixed(1)+"%":"-"}</td><td><b>${f2(oa)}</b></td><td>${f100(oa)}</td><td>${fPos(g.rs,IDS)}</td>${CATS.map(([,q])=>`<td>${f2(cA(g.rs,q.map(x=>x[0])))}</td>`).join("")}</tr>`}).join("")}
 
