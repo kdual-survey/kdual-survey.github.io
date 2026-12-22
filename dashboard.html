@@ -183,17 +183,19 @@
   .doc-tbl tr.tot td{background:#e6eef8!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
   .doc-page1{page-break-after:auto}
 }
+#p5 .kpi-grid{margin-bottom:14px}#p5 .kpi-card .kv{font-size:clamp(18px,2.5vw,26px)}#p5 .scroll{overflow-x:auto}#p5 .scroll table{min-width:730px}#p5 .scroll td{vertical-align:top}#p5 .scroll td button{white-space:nowrap;padding:5px 10px}#p5 #aStatus{white-space:pre-wrap}#p5 #aDetailContent li{margin-bottom:8px}#p5 #aSummary .ib{margin:12px 0}#p5 input[type=file]{max-width:100%}
+@media print{body.archive-print-detail #p5>*:not(#aDetail){display:none!important}body.archive-print-detail #aDetail{display:block!important}#p5 .scroll table{min-width:0!important;font-size:10px}#p5 .card{break-inside:auto}#p5 #aDetailContent li{break-inside:avoid}}
 </style></head><body>
 <header class="noprint"><div class="bar"><div class="brandw"><img class="logo" src="logo.png" alt="한국공학대학교 일학습병행 공동훈련센터 지원단"><span class="sub">만족도 조사 관리자</span></div><a href="index.html">수강생 설문 ↗</a></div></header>
 <main><div id="lg" class="card" style="max-width:420px;margin:40px auto"><h2>관리자 확인</h2><label class="f" for="pw">관리자 키</label><input type="password" id="pw" autocomplete="current-password"><div id="le" class="err"></div><button class="btn" id="go">확인</button></div>
-<div id="app" class="hide" data-t="p1">
-<div class="side noprint"><div class="tabs" role="tablist"><button class="on" data-t="p1">📊&nbsp; 대시보드</button><button data-t="p2">📋&nbsp; 상세 분석</button><button data-t="p4">📄&nbsp; 결과보고서 작성</button><button data-t="p3">⚙️&nbsp; 과정 설정</button></div>
+<div id="app" class="hide" data-t="p5">
+<div class="side noprint"><div class="tabs" role="tablist"><button class="on" data-t="p5">통합 대시보드</button><button data-t="p1">📊&nbsp; 변경 후 대시보드</button><button data-t="p2">📋&nbsp; 변경 후 상세 분석</button><button data-t="p4">📄&nbsp; 변경 후 결과보고서</button><button data-t="p3">⚙️&nbsp; 과정 설정</button><button data-t="p6">과거 데이터 관리</button></div>
 <div class="side-actions"><button class="btn" id="pr1" type="button">🖨️ 대시보드 PDF 인쇄</button><button class="btn sec" id="cs1" type="button">⬇️ CSV 내려받기</button><button class="btn" id="pr" type="button">🖨️ 상세분석 PDF 인쇄</button><button class="btn sec" id="cs" type="button">⬇️ CSV 내려받기</button><button class="btn" id="pr4" type="button">🖨️ 결과보고서 인쇄 / PDF</button><button class="btn sec" id="rf" type="button">🔄 새로고침</button></div></div>
 
 <!-- =========================================================
      탭 1: 대시보드 (요약)
      ========================================================= -->
-<div id="p1">
+<div id="p1" class="hide">
 <div class="print-hdr">
   <div class="print-hdr-l">
     <img src="logo.png" alt="한국공학대학교 일학습병행 공동훈련센터 지원단">
@@ -382,8 +384,18 @@
 <p><button class="btn sec" id="sv">저장</button> <span id="svm" class="mut"></span></p></div>
 <div class="card noprint" id="lc"><h2>과정 목록</h2><p class="mut" style="margin-top:-6px">과정명을 누르면 왼쪽 입력란에 불러옵니다.</p><div id="clist"></div></div></div>
 </div>
+
+<div id="p5" class="hide">
+  <div class="card noprint"><h2>직무연수 만족도 통합관리</h2><div class="filter-bar"><div class="fg"><label for="aYear">연도</label><select id="aYear"><option value="all">전체 연도</option></select><label for="aVersion">설문 양식</label><select id="aVersion"><option value="all">전체 양식</option><option value="legacy">변경 전 (11문항)</option><option value="current">변경 후 (8문항)</option></select></div></div><p class="mut">설문 문항이 다르므로 종합 점수는 양식별로 표시합니다. 응답은 회차별 누적 건수이며, 수강인원이 일부 누락되면 전체 응답률을 표시하지 않습니다.</p><button class="btn sec" id="aCsv" type="button">CSV 내려받기</button> <button class="btn sec" id="aPrint" type="button">통합 현황 인쇄 / PDF</button></div>
+  <p id="aLoadStatus" class="mut noprint" role="status"></p><div class="kpi-grid" id="aKpi"></div>
+  <div id="aSummary"></div>
+  <div class="card"><h2>과정별 만족도 추이</h2><div id="aTrend"></div><p class="mut">회색: 변경 전 / 파란색: 변경 후 (5점 만점, 설문 문항 차이 유의)</p></div><div class="card"><h2>과정별 만족도 비교</h2><div class="scroll"><table id="aTable"></table></div></div>
+  <div class="card hide" id="aDetail"><div class="noprint" style="display:flex;justify-content:flex-end;gap:8px;margin-bottom:16px"><button class="btn sec" id="aPrintDetail" type="button">결과보고서 인쇄 / PDF</button><button class="btn sec" id="aClose" type="button">닫기</button></div><div id="aDetailContent"></div></div>
+  </div><div id="p6" class="hide"><div class="card noprint"><h2>과거 데이터 등록</h2><p class="mut">관리자 전용 JSON만 선택하세요. 동일 자료는 건너뛰고, 중복 일자 또는 상이한 등록 자료가 발견되면 전체 등록을 중단합니다.</p><label class="f" for="aFile">기존 양식 등록용 파일</label><input type="file" id="aFile" accept=".json,application/json"><p><button class="btn" id="aImport" disabled type="button">등록 확인</button></p><p id="aStatus" class="mut" role="status">조회 준비 중</p></div>
+</div>
 </div></main>
 <script src="config.js"></script>
+<script src="archive.js"></script>
 <script>(function(){
 const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const COL=["#1b8a5a","#6cc49a","#e3c24a","#e8914a","#d34a4a"];let KEY="",course={},resp=[],allResp=[],CAT=[],NOTES=[],NK="";const nk=(c,d)=>(c||"(과정 미지정)")+"|"+(d||"");const rk=r=>(r.course||"(과정 미지정)")+"|"+(r.date||"");
@@ -420,7 +432,7 @@ window.OpenCourseReport=function(courseKey){
     renderDoc();
     document.querySelectorAll(".tabs button").forEach(x=>x.classList.toggle("on",x.dataset.t==="p4"));
     $("app").dataset.t="p4";
-    ["p1","p2","p4","p3"].forEach(p=>$(p).classList.toggle("hide",p!=="p4"));
+    ["p1","p2","p4","p3","p5","p6"].forEach(p=>$(p).classList.toggle("hide",p!=="p4"));
     window.scrollTo({top:0,behavior:"smooth"});
   }
 };
@@ -631,7 +643,7 @@ async function run(){
    g.ty=ty(g.t);
    if(J.course&&g.t===J.course.title&&g.d===J.course.date&&J.course.n>0)g.cap=J.course.n;
  });
- RAW_ALL=all;RAW_G=G;
+ RAW_ALL=all;RAW_G=G;if(window.ArchiveActive)window.ArchiveActive(J);
 
  // 연도 드롭다운 구성
  const years=[...new Set(G.map(g=>g.y).filter(Boolean))].sort((a,b)=>b.localeCompare(a));
@@ -782,9 +794,9 @@ $("rf2").onclick=()=>run().catch(()=>alert("불러오기 실패"));
 window.DashStart=async k=>{KEY=k;await run()};
 })();</script>
 <script>(function(){const $=i=>document.getElementById(i);
-async function go(k){$("le").textContent="";try{await Promise.all([AdminStart(k),DashStart(k)]);$("lg").classList.add("hide");$("app").classList.remove("hide");try{sessionStorage.setItem("k",k)}catch(e){}}catch(e){$("le").textContent="키가 올바르지 않거나 서버에 연결할 수 없습니다."}}
+async function go(k){$("le").textContent="";try{await Promise.all([AdminStart(k),DashStart(k)]);$("lg").classList.add("hide");$("app").classList.remove("hide");if(window.ArchiveStart)await window.ArchiveStart(k);try{sessionStorage.setItem("k",k)}catch(e){}}catch(e){$("le").textContent="키가 올바르지 않거나 서버에 연결할 수 없습니다."}}
 $("go").onclick=()=>go($("pw").value);$("pw").onkeydown=e=>{if(e.key==="Enter")go($("pw").value)};
-document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>{document.querySelectorAll(".tabs button").forEach(x=>x.classList.toggle("on",x===b));$("app").dataset.t=b.dataset.t;["p1","p2","p4","p3"].forEach(p=>$(p).classList.toggle("hide",p!==b.dataset.t))});
-$("rf").addEventListener("click",()=>$("rf2").click());
+document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>{document.querySelectorAll(".tabs button").forEach(x=>x.classList.toggle("on",x===b));$("app").dataset.t=b.dataset.t;["p1","p2","p4","p3","p5","p6"].forEach(p=>$(p).classList.toggle("hide",p!==b.dataset.t))});
+$("rf").addEventListener("click",()=>{$("rf2").click();if(window.ArchiveStart&&$("pw").value)window.ArchiveStart($("pw").value)});
 try{const k=sessionStorage.getItem("k");if(k){$("pw").value=k;go(k)}}catch(e){}
 })();</script></body></html>
