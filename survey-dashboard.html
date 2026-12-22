@@ -201,7 +201,25 @@
 #p7 .r-summary{padding:10px 14px;background:#f4f7fb;border-radius:8px;margin:10px 0}
 @media(max-width:650px){#p7 .r-chart{gap:3px}#p7 .r-chart>div{font-size:10px}}
 @media print{#p7 .scroll{overflow:visible!important}#p7 .scroll table{min-width:0!important;font-size:10px}#p7 .card{break-inside:auto!important}#p7 tr{break-inside:avoid}#p7 .r-fill{print-color-adjust:exact;-webkit-print-color-adjust:exact}#p7 .r-chart{break-inside:avoid}#p7 .report-goal-controls{display:none!important}}
-</style></head><body>
+/* Integrated dashboard: only when loaded as a same-origin internal module. */
+@media screen{
+ html.embed-mode body{background:transparent}
+ html.embed-mode body>header{display:none}
+ html.embed-mode main{max-width:none;margin:0;padding:0;width:100%}
+ html.embed-mode #app:not(.hide){display:block}
+ html.embed-mode #app>.side{position:static;width:auto;margin:0 0 12px}
+ html.embed-mode .tabs{display:none}
+ html.embed-mode .side-actions{flex-direction:row;flex-wrap:wrap;gap:8px}
+ html.embed-mode .side-actions .btn{width:auto;text-align:center;padding:10px 16px}
+ html.embed-mode #app[data-t="p3"] .side{display:none}
+ html.embed-mode #lg{margin:20px auto!important}
+}
+@media print{html.embed-mode #app>.side{display:none!important}}
+</style><script>
+if(window.parent!==window && new URLSearchParams(location.search).get('embedded')==='1'){
+ try{if(window.parent.location.origin===location.origin)document.documentElement.classList.add('embed-mode')}catch(e){}
+}
+</script></head><body>
 <header class="noprint"><div class="bar"><div class="brandw"><img class="logo" src="logo.png" alt="한국공학대학교 일학습병행 공동훈련센터 지원단"><span class="sub">만족도 조사 관리자</span></div><a href="index.html">수강생 설문 ↗</a></div></header>
 <main><div id="lg" class="card" style="max-width:420px;margin:40px auto"><h2>관리자 확인</h2><label class="f" for="pw">관리자 키</label><input type="password" id="pw" autocomplete="current-password"><div id="le" class="err"></div><button class="btn" id="go">확인</button></div>
 <div id="app" class="hide" data-t="p5">
@@ -841,6 +859,11 @@ window.DashStart=async k=>{KEY=k;await run()};
 async function go(k){$("le").textContent="";try{await Promise.all([AdminStart(k),DashStart(k)]);$("lg").classList.add("hide");$("app").classList.remove("hide");if(window.ArchiveStart)await window.ArchiveStart(k);try{sessionStorage.setItem("k",k)}catch(e){}}catch(e){$("le").textContent="키가 올바르지 않거나 서버에 연결할 수 없습니다."}}
 $("go").onclick=()=>go($("pw").value);$("pw").onkeydown=e=>{if(e.key==="Enter")go($("pw").value)};
 document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>{document.querySelectorAll(".tabs button").forEach(x=>x.classList.toggle("on",x===b));$("app").dataset.t=b.dataset.t;["p1","p2","p4","p3","p5","p6","p7"].forEach(p=>$(p).classList.toggle("hide",p!==b.dataset.t))});
+window.KDualSelectTab=function(tab){
+ if(!['p1','p2','p3','p4','p5','p6','p7'].includes(tab))return false;
+ const b=document.querySelector('.tabs button[data-t="'+tab+'"]');
+ if(!b)return false;b.click();return true;
+};
 $("rf").addEventListener("click",()=>{$("rf2").click();if(window.ArchiveStart&&$("pw").value)window.ArchiveStart($("pw").value)});
 try{const k=sessionStorage.getItem("k");if(k){$("pw").value=k;go(k)}}catch(e){}
 })();</script></body></html>
