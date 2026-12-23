@@ -212,7 +212,7 @@
  html.embed-mode .side-actions{flex-direction:row;flex-wrap:wrap;gap:8px}
  html.embed-mode .side-actions .btn{width:auto;text-align:center;padding:10px 16px}
  html.embed-mode #app[data-t="p3"] .side{display:none}
- html.embed-mode #lg{margin:20px auto!important}
+ html.embed-mode #lg{display:none!important}
 }
 @media screen{
  html.embed-mode body{font-size:16px}
@@ -864,14 +864,36 @@ $("rf2").onclick=()=>run().catch(()=>alert("불러오기 실패"));
 window.DashStart=async k=>{KEY=k;await run()};
 })();</script>
 <script>(function(){const $=i=>document.getElementById(i);
-async function go(k){$("le").textContent="";try{await Promise.all([AdminStart(k),DashStart(k)]);$("lg").classList.add("hide");$("app").classList.remove("hide");if(window.ArchiveStart)await window.ArchiveStart(k);try{sessionStorage.setItem("k",k)}catch(e){}}catch(e){$("le").textContent="키가 올바르지 않거나 서버에 연결할 수 없습니다."}}
+let activeKey='',busy=false,verified=false;
+try{sessionStorage.removeItem("k")}catch(e){}
+async function go(k){
+ if(busy)return false;
+ if(verified)return true;
+ if(typeof k!=="string"||!k){$("le").textContent="관리자 키를 입력하세요.";return false}
+ busy=true;$("go").disabled=true;$("le").textContent="";
+ try{
+  // Both existing loaders call the Apps Script results endpoint which validates the administrator key.
+  await Promise.all([AdminStart(k),DashStart(k)]);
+  $("lg").classList.add("hide");$("app").classList.remove("hide");
+  if(window.ArchiveStart)await window.ArchiveStart(k);
+  activeKey=k;verified=true;$("pw").value="";
+  return true;
+ }catch(e){
+  activeKey="";verified=false;$("pw").value="";
+  $("app").classList.add("hide");$("lg").classList.remove("hide");
+  $("le").textContent="키가 올바르지 않거나 서버에 연결할 수 없습니다.";
+  return false;
+ }finally{busy=false;$("go").disabled=false}
+}
+window.KDualAuthenticate=go;
+window.KDualIsAuthenticated=()=>verified;
 $("go").onclick=()=>go($("pw").value);$("pw").onkeydown=e=>{if(e.key==="Enter")go($("pw").value)};
 document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>{document.querySelectorAll(".tabs button").forEach(x=>x.classList.toggle("on",x===b));$("app").dataset.t=b.dataset.t;["p1","p2","p4","p3","p5","p6","p7"].forEach(p=>$(p).classList.toggle("hide",p!==b.dataset.t))});
 window.KDualSelectTab=function(tab){
- if(!['p1','p2','p3','p4','p5','p6','p7'].includes(tab))return false;
+ if(!verified||!['p1','p2','p3','p4','p5','p6','p7'].includes(tab))return false;
  const b=document.querySelector('.tabs button[data-t="'+tab+'"]');
  if(!b)return false;b.click();return true;
 };
-$("rf").addEventListener("click",()=>{$("rf2").click();if(window.ArchiveStart&&$("pw").value)window.ArchiveStart($("pw").value)});
-try{const k=sessionStorage.getItem("k");if(k){$("pw").value=k;go(k)}}catch(e){}
+$("rf").addEventListener("click",()=>{$("rf2").click();if(window.ArchiveStart&&verified&&activeKey)window.ArchiveStart(activeKey)});
+
 })();</script></body></html>
