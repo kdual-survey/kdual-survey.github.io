@@ -887,6 +887,12 @@ async function go(k){
 }
 window.KDualAuthenticate=go;
 window.KDualIsAuthenticated=()=>verified;
+window.KDualManage=async(action,params={})=>{
+ if(!verified||!activeKey||!['mgmtList','mgmtLoad','mgmtSave'].includes(action))throw Error('관리자 인증 필요');
+ const r=await fetch(window.SURVEY_API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({...params,action,key:activeKey}),cache:'no-store'});
+ if(!r.ok)throw Error('관리 DB 서버 연결 오류');
+ return await r.json();
+};
 $("go").onclick=()=>go($("pw").value);$("pw").onkeydown=e=>{if(e.key==="Enter")go($("pw").value)};
 document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>{document.querySelectorAll(".tabs button").forEach(x=>x.classList.toggle("on",x===b));$("app").dataset.t=b.dataset.t;["p1","p2","p4","p3","p5","p6","p7"].forEach(p=>$(p).classList.toggle("hide",p!==b.dataset.t))});
 window.KDualSelectTab=function(tab){
