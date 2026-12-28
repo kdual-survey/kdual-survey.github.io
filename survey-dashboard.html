@@ -872,7 +872,11 @@ async function go(k){
  if(typeof k!=="string"||!k){$("le").textContent="관리자 키를 입력하세요.";return false}
  busy=true;$("go").disabled=true;$("le").textContent="";
  try{
-  // Both existing loaders call the Apps Script results endpoint which validates the administrator key.
+  // Validate once on the server before running the two read-only data loaders.
+  const authResponse=await fetch(window.SURVEY_API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'adminLogin',key:k}),cache:'no-store'});
+  if(!authResponse.ok)throw Error('관리자 인증 서버 연결 오류');
+  const authResult=await authResponse.json();
+  if(authResult.ok!==true)throw Error('관리자 인증 실패');
   await Promise.all([AdminStart(k),DashStart(k)]);
   $("lg").classList.add("hide");$("app").classList.remove("hide");
   if(window.ArchiveStart)await window.ArchiveStart(k);
